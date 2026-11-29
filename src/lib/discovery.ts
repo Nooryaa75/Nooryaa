@@ -2,6 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
 export const ANY = "any";
+// Plus que la distance maximale entre deux points sur Terre (~20 015 km).
+export const MAX_SEARCH_RADIUS_KM = 20050;
 
 export type Filters = {
   ageMin: number; ageMax: number; heightMin: number | null; heightMax: number | null; city: string; country: string; countryOrigin: string;
@@ -29,10 +31,17 @@ export const DEFAULT_FILTERS: Filters = {
   activity: ANY, activities: "", personality: ANY,
   salat: ANY, ramadan: ANY, hadj: ANY, omra: ANY, voile: ANY,
   hasChildren: ANY, wantsChildren: ANY, smoker: ANY,
-  radiusEnabled: true, radiusKm: 50,
+  radiusEnabled: false, radiusKm: 50,
   originLabel: "", originLat: null, originLng: null,
   onlineOnly: false,
 };
+
+/** La portée mondiale enlève seulement la localisation, pas les autres critères. */
+export function searchScope(filters: Filters, worldwide: boolean): Filters {
+  return worldwide
+    ? { ...filters, radiusEnabled: false, city: "", originLabel: "", originLat: null, originLng: null }
+    : { ...filters, radiusEnabled: true, city: "" };
+}
 
 /** Distance en km entre deux points (formule de haversine). */
 export function distanceKm(aLat: number, aLng: number, bLat: number, bLng: number) {

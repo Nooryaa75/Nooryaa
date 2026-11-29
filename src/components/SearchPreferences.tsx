@@ -3,6 +3,9 @@ import { isImperial } from "@/lib/units";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Globe, MapPin } from "lucide-react";
+import { MAX_SEARCH_RADIUS_KM } from "@/lib/discovery";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PersonalityPicker } from "@/components/PersonalityPicker";
 import { ActivitiesPicker } from "@/components/ActivitiesPicker";
@@ -59,7 +62,7 @@ export function SearchPreferences({
   const set = (k: string, v: any) => onChange({ ...p, [k]: v });
   const isWoman = gender === "femme";
 
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const imperial = isImperial(locale);
   const toDistance = (km: number | null | undefined) => (km == null ? "" : imperial ? Math.round(km * 0.621371) : km);
   const fromDistance = (v: number) => (imperial ? Math.round(v / 0.621371) : v);
@@ -86,7 +89,15 @@ export function SearchPreferences({
               </div>
               <div>
                 <Label>{imperial ? "Distance maximale (miles)" : "Distance maximale (km)"}</Label>
-                <Input type="number" min={1} max={imperial ? 1240 : 2000} value={toDistance(p.distance_km)} onChange={(e) => set("distance_km", e.target.value ? fromDistance(Number(e.target.value)) : null)} placeholder="Indifférent" />
+                <div className="grid grid-cols-2 gap-2 my-2" role="group" aria-label={t("Localisation")}>
+                  <Button type="button" variant={p.distance_km == null ? "default" : "outline"} aria-pressed={p.distance_km == null} onClick={() => set("distance_km", null)}>
+                    <Globe className="h-4 w-4 shrink-0" /><span data-no-translate>{t("Monde entier")}</span>
+                  </Button>
+                  <Button type="button" variant={p.distance_km != null ? "default" : "outline"} aria-pressed={p.distance_km != null} onClick={() => set("distance_km", p.distance_km ?? 50)}>
+                    <MapPin className="h-4 w-4 shrink-0" /><span data-no-translate>{t("Autour de moi")}</span>
+                  </Button>
+                </div>
+                {p.distance_km != null && <Input type="number" min={1} max={toDistance(MAX_SEARCH_RADIUS_KM)} value={toDistance(p.distance_km)} onChange={(e) => set("distance_km", e.target.value ? fromDistance(Number(e.target.value)) : null)} placeholder="Indifférent" />}
               </div>
               <div>
                 <Label>{imperial ? "Taille minimum (in)" : "Taille minimum (cm)"}</Label>

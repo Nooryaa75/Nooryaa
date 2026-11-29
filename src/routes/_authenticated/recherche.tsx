@@ -24,7 +24,7 @@ import {
 import { ActivitiesPicker } from "@/components/ActivitiesPicker";
 import {
   Trash2, Star, Heart, Home, Bell, Search, MapPin, Crosshair,
-  MoreVertical, Plus, RotateCcw, ChevronLeft,
+  MoreVertical, Plus, RotateCcw, ChevronLeft, Globe,
 } from "lucide-react";
 import { CityAutocomplete } from "@/components/CityAutocomplete";
 import { ProfileVignette } from "@/components/ProfileVignette";
@@ -34,14 +34,15 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { frenchError } from "@/lib/errors";
+import { MAX_SEARCH_RADIUS_KM, searchScope } from "@/lib/discovery";
 
 export const Route = createFileRoute("/_authenticated/recherche")({
   head: () => ({
     meta: [
       { title: "Recherche de profils — Nooryaa" },
-      { name: "description", content: "Affinez votre recherche, cherchez autour de vous en kilomètres et enregistrez vos recherches favorites." },
+      { name: "description", content: "Rencontrez des profils selon vos critères dans le monde entier ou autour de vous, et enregistrez vos recherches favorites sur Nooryaa." },
       { property: "og:title", content: "Recherche de profils — Nooryaa" },
-      { property: "og:description", content: "Recherche par critères, par distance et recherches enregistrées." },
+      { property: "og:description", content: "Recherchez des profils Nooryaa dans le monde entier ou par distance, selon vos critères." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -285,6 +286,15 @@ function Recherche() {
           {/* Localisation */}
           <div className="space-y-3">
             <SectionTitle><span data-no-translate>{tr("Localisation")}</span></SectionTitle>
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label={tr("Localisation")}>
+              <Button variant={filters.radiusEnabled ? "outline" : "default"} aria-pressed={!filters.radiusEnabled} onClick={() => set(searchScope(filters, true))}>
+                <Globe className="h-4 w-4 shrink-0" /><span data-no-translate>{tr("Monde entier")}</span>
+              </Button>
+              <Button variant={filters.radiusEnabled ? "default" : "outline"} aria-pressed={filters.radiusEnabled} onClick={() => set(searchScope(filters, false))}>
+                <MapPin className="h-4 w-4 shrink-0" /><span data-no-translate>{tr("Autour de moi")}</span>
+              </Button>
+            </div>
+            {filters.radiusEnabled && <>
             <div className="relative [&_input]:pl-10 [&_input]:pr-10">
               <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary z-10 pointer-events-none" />
               <CityAutocomplete
@@ -297,7 +307,7 @@ function Recherche() {
               <button
                 type="button"
                 aria-label="Autour de ma position"
-                onClick={() => set({ radiusEnabled: !filters.radiusEnabled })}
+                onClick={() => set({ originLabel: "", originLat: null, originLng: null, city: "" })}
                 className={`absolute right-3 top-1/2 -translate-y-1/2 transition-colors ${filters.radiusEnabled ? "text-accent" : "text-primary hover:text-accent"}`}
               >
                 <Crosshair className="h-4 w-4" />
@@ -306,15 +316,15 @@ function Recherche() {
             <div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground" data-no-translate>{tr("Rayon")}</span>
-                <span className="font-medium" data-no-translate>{filters.radiusEnabled ? formatDistance(filters.radiusKm, locale) : tr("Désactivé")}</span>
+                <span className="font-medium" data-no-translate>{formatDistance(filters.radiusKm, locale)}</span>
               </div>
               <Slider
                 value={[filters.radiusKm]}
                 min={5}
-                max={500}
+                max={MAX_SEARCH_RADIUS_KM}
                 step={5}
                 disabled={!filters.radiusEnabled}
-                onValueChange={([v]) => set({ radiusKm: v, radiusEnabled: true })}
+                onValueChange={([v]) => { if (v !== undefined) set({ radiusKm: v, radiusEnabled: true }); }}
                 className="mt-3"
               />
               {originMissing && (
@@ -323,6 +333,7 @@ function Recherche() {
                 </p>
               )}
             </div>
+            </>}
           </div>
 
           {/* Âge */}
@@ -536,7 +547,7 @@ function Recherche() {
                         {s.filters?.ageMin}–{s.filters?.ageMax} {tr("ans")}
                       </p>
                       <p className="text-[11px] text-muted-foreground">
-                        {s.filters?.city || s.filters?.originLabel || tr("Partout")}
+                        {s.filters?.city || s.filters?.originLabel || tr(s.filters?.radiusEnabled ? "Partout" : "Monde entier")}
                         {s.filters?.radiusEnabled ? ` • ${tr("Rayon")} ${formatDistance(s.filters.radiusKm, locale)}` : ""}
                       </p>
                     </div>

@@ -50,3 +50,4 @@
 - Moderation events store checked media in media_bucket/media_path (photos: private moderation-media) for the admin detail.
 - Conversation retention uses a service-only atomic database purge and a managed daily authenticated callback; queue attachment deletion durably through the Storage API so failures do not orphan files or race message inserts.
 - Account retention invitations use the browser-safe account-retention predicate in the deletion dialog; cancellation keeps the account unchanged and immediate deletion remains available.
+- Discovery defaults to worldwide; searchScope clears only location constraints when switching to worldwide, retaining other criteria and existing mutual-like chat rules.

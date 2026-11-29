@@ -130,3 +130,13 @@ test("doute sur un short : refusé, photo comme selfie (plus d'avertissement)", 
   assert.equal(photoRuleViolation({ ...ok, shorts: "unsure" }, "homme")?.verdict, "block");
   assert.equal(photoRuleViolation({ ...ok, shorts: "unsure" }, "homme", false)?.verdict, "block");
 });
+
+import { veiledResemblanceHint as vh } from "./photo-rules";
+test("selfie refusé pour ressemblance : conseil voile seulement pour une femme voilée", () => {
+  const r = { verdict: "rejected", same_person: "no", single_face: "yes" };
+  assert.equal(vh(r, "femme", true), true);
+  assert.equal(vh(r, "femme", false), false);
+  assert.equal(vh(r, "homme", null), false);
+  assert.equal(vh({ ...r, single_face: "no" }, "femme", true), false);
+  assert.equal(vh({ ...r, verdict: "verified", same_person: "yes" }, "femme", true), false);
+});

@@ -1,3 +1,4 @@
+import { UnveiledPhotoShare } from "@/components/UnveiledPhoto";
 import { createFileRoute, useNavigate, useRouter, notFound } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -293,6 +294,9 @@ function ProfileView() {
             </div>
 
             <div className="flex flex-wrap gap-2 pt-2">
+              {!isMe && !blocked && me?.id && (
+                <UnveiledPhotoShare meId={me.id} otherId={profile.id} otherPseudo={profile.pseudo} />
+              )}
               {!isMe && !blocked && (
                 <>
                   <Button

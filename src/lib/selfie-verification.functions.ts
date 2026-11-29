@@ -12,6 +12,8 @@ import {
   SINGLE_PERSON_REASON,
   type PhotoRuleChecks,
   SELFIE_UNCERTAIN_REASON,
+  VEILED_RESEMBLANCE_REASON,
+  veiledResemblanceHint,
 } from "./photo-rules";
 
 const SELFIE_AGE_REASON =
@@ -78,10 +80,10 @@ function storagePathFromUrl(url: string): string | null {
 }
 
 /** Télécharge une photo de profil redimensionnée (chemin de stockage) en base64. */
-async function downloadPhoto(path: string): Promise<string | null> {
+async function downloadPhoto(path: string, bucketName = "profile-photos"): Promise<string | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const bucket = supabaseAdmin.storage.from("profile-photos");
+    const bucket = supabaseAdmin.storage.from(bucketName);
     // Redimensionnement côté stockage obligatoire : les originaux peuvent peser
     // plusieurs Mo / faire plusieurs milliers de pixels, ce qui dépasse la limite
     // d'images acceptée par le service de vérification (erreur 400 "patches").
@@ -196,7 +198,7 @@ export const verifySelfie = createServerFn({ method: "POST" })
 
     const { data: profile } = await supabase
       .from("profiles")
-      .select("primary_photo_url, gender, birthdate")
+      .select("primary_photo_url, gender, birthdate, porte_voile")
       .eq("id", userId)
       .single();
 
@@ -244,9 +246,20 @@ export const verifySelfie = createServerFn({ method: "POST" })
 
     // Les photos de profil sont téléchargées depuis le stockage puis converties en
     // base64 : les URL signées expirent et ne sont pas lisibles par le modèle.
-    const profileImages = (await Promise.all(paths.map(downloadPhoto))).filter(
+    const profileImages = (await Promise.all(paths.map((p) => downloadPhoto(p)))).filter(
       (i): i is string => !!i,
     );
+    // Femme voilée : sa photo sans voile privée (jamais montrée aux autres)
+    // sert aussi de référence pour la ressemblance du selfie.
+    const veiled = profile?.gender === "femme" && profile?.porte_voile === true;
+    if (veiled && profileImages.length > 0) {
+      const { data: unveiled } = await supabase
+        .from("unveiled_photos").select("storage_path").eq("user_id", userId).maybeSingle();
+      if (unveiled?.storage_path) {
+        const img = await downloadPhoto(unveiled.storage_path, "unveiled-photos");
+        if (img) profileImages.push(img);
+      }
+    }
 
     if (profileImages.length === 0) {
       return await technicalPending(userId, {
@@ -384,6 +397,13 @@ export const verifySelfie = createServerFn({ method: "POST" })
       result.verdict = "rejected";
       if (!result.reason) result.reason = SELFIE_UNCERTAIN_REASON;
       if (!result.reasonFr) result.reasonFr = result.reason;
+    }
+
+    // Refus pour ressemblance chez une femme voilée : on lui explique comment
+    // faire (photo avec et sans voile, la sans-voile restant privée).
+    if (veiledResemblanceHint(result, profile?.gender ?? null, profile?.porte_voile ?? null)) {
+      result.reason = VEILED_RESEMBLANCE_REASON;
+      result.reasonFr = VEILED_RESEMBLANCE_REASON;
     }
 
     try {

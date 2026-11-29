@@ -51,3 +51,4 @@
 - Conversation retention uses a service-only atomic database purge and a managed daily authenticated callback; queue attachment deletion durably through the Storage API so failures do not orphan files or race message inserts.
 - Account retention invitations use the browser-safe account-retention predicate in the deletion dialog; cancellation keeps the account unchanged and immediate deletion remains available.
 - Discovery defaults to worldwide; searchScope clears only location constraints when switching to worldwide, retaining other criteria and existing mutual-like chat rules.
+- Veiled women's unveiled photo lives only in private unveiled-photos bucket + unveiled_photos (owner-only, shared per viewer via unveiled_photo_grants storage policy); it is a selfie reference and never a public profile photo, so the real image is never sent to non-granted members.

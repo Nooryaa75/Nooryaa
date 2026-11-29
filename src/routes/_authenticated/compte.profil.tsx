@@ -1,3 +1,4 @@
+import { UnveiledPhotoManager } from "@/components/UnveiledPhoto";
 import { PhoneInput } from "@/components/PhoneInput";
 import { isImperial } from "@/lib/units";
 import { useI18n } from "@/lib/i18n";
@@ -395,6 +396,9 @@ function MyProfile() {
       {/* Photos */}
       <div id="mes-photos" className="bg-card rounded-2xl p-5 border border-border/60 shadow-[var(--shadow-card)]">
         <PhotoManager userId={ctx.userId} />
+        {profile?.gender === "femme" && form.porte_voile === true && (
+          <div className="mt-4"><UnveiledPhotoManager userId={ctx.userId} /></div>
+        )}
       </div>
 
       <div className="bg-card rounded-2xl p-5 border border-border/60 shadow-[var(--shadow-card)]">

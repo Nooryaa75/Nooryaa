@@ -148,6 +148,13 @@
       "when": 1795687999104,
       "tag": "0020_inactive_conversation_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795986669097,
+      "tag": "0021_unveiled_private_photos",
+      "breakpoints": true
     }
   ]
 }

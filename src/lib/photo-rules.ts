@@ -252,3 +252,16 @@ export function checksSummary(c: PhotoRuleChecks | undefined): string {
   if (!c) return "";
   return ` / sombre:${c.too_dark} / short:${c.shorts} / visage entier:${c.face_complete} / orientation:${c.face_angle} / de travers:${c.tilted} / sexe apparent:${c.apparent_gender} / sexuel:${c.sexual} / texte:${c.added_text}`;
 }
+
+export const VEILED_RESEMBLANCE_REASON =
+  "Le selfie ne correspond pas assez à vos photos. Ajoutez sur votre profil une photo avec voile et, dans « Photo sans voile (privée) », une photo sans voile, puis refaites le selfie. Votre photo sans voile reste floutée et personne n'y a accès, sauf les membres à qui vous choisissez vous-même de la montrer.";
+
+/** Selfie refusé pour ressemblance chez une femme voilée (pas pour une autre règle). */
+export function veiledResemblanceHint(
+  r: { verdict: string; same_person: string; single_face: string },
+  gender: string | null,
+  porteVoile: boolean | null,
+): boolean {
+  return r.verdict === "rejected" && gender === "femme" && porteVoile === true
+    && r.single_face !== "no" && r.same_person !== "yes";
+}

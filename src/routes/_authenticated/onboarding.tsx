@@ -1,3 +1,4 @@
+import { UnveiledPhotoManager } from "@/components/UnveiledPhoto";
 import { PhoneInput, isValidPhone } from "@/components/PhoneInput";
 import { YesNoRadio } from "@/components/YesNoRadio";
 import { ChoiceRadio } from "@/components/ChoiceRadio";
@@ -490,6 +491,7 @@ function Onboarding() {
             </div>
           </div>
           <PhotoManager userId={ctx.userId} />
+          {form.gender === "femme" && form.porte_voile === true && <UnveiledPhotoManager userId={ctx.userId} />}
         </div>
         <SelfieVerification
           userId={ctx.userId}

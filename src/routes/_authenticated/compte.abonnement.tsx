@@ -495,7 +495,7 @@ function AbonnementPage() {
               {inviteToWait && (
                 <div data-no-translate role="status" className="space-y-2 border-l-4 border-primary bg-primary/5 p-4 text-sm">
                   <p className="font-semibold text-primary">{t("Et si vous nous laissiez encore quelques jours ?")}</p>
-                  <p className="leading-relaxed text-foreground">{t("Nooryaa est une application récente et notre communauté grandit. De nouveaux profils vont bientôt arriver, in cha Allah. Nous comprenons votre souhait de faire une belle rencontre : laissez-vous encore quelques jours avant de décider de supprimer votre compte. Votre prochaine rencontre est peut-être à venir. Vous restez libre de supprimer votre compte dès maintenant si vous le souhaitez.")}</p>
+                  <p className="leading-relaxed text-foreground">{t("Nooryaa est une application nouvelle et gratuite, et notre communauté grandit chaque jour. Nous mettons en place des actions pour faire connaître le site et l’application et accueillir de nouveaux profils, in cha Allah. Si vous ne trouvez pas encore assez de profils, accordez-nous encore quelques jours, voire quelques semaines, pour découvrir les nouveaux membres avant de décider de supprimer votre compte. Votre prochaine rencontre est peut-être à venir. Vous restez libre de supprimer votre compte dès maintenant si vous le souhaitez.")}</p>
                 </div>
               )}
               <AlertDialogFooter>

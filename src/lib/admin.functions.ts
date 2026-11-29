@@ -407,14 +407,10 @@ export const adminListConversations = createServerFn({ method: "GET" })
     await requireAdminOrThrow();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { readAllAdminRows, conversationPairs } = await import("./admin-conversations");
-    const [rows, likes] = await Promise.all([
-      readAllAdminRows((from, to) => supabaseAdmin.from("messages")
-        .select("sender, receiver, content, image_path, audio_path, created_at, deleted_at")
-        .order("created_at", { ascending: false }).order("id").range(from, to)),
-      readAllAdminRows((from, to) => supabaseAdmin.from("likes")
-        .select("from_user, to_user, created_at").order("id").range(from, to)),
-    ]);
-    const pairs = conversationPairs(rows, likes);
+    const rows = await readAllAdminRows((from, to) => supabaseAdmin.from("messages")
+      .select("sender, receiver, content, image_path, audio_path, created_at, deleted_at")
+      .order("created_at", { ascending: false }).order("id").range(from, to));
+    const pairs = conversationPairs(rows);
     const ids = [...new Set(pairs.flatMap((pair) => [pair.a, pair.b]))];
     const profs: import("./admin-conversations").Participant[] = [];
     for (let start = 0; start < ids.length; start += 100) {

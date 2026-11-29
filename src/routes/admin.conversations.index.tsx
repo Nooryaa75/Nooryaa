@@ -60,7 +60,7 @@ function AdminConversations() {
                 </div>
               </div>
               <div className="flex items-center gap-4 text-xs text-muted-foreground whitespace-nowrap">
-                <span>{c.count === 0 ? "Non démarrée" : `${c.count} message(s)`}</span>
+                <span>{c.count} message(s)</span>
                 {c.photos > 0 && <span className="flex items-center gap-1"><ImageIcon className="h-3 w-3" />{c.photos}</span>}
                 <span>{new Date(c.lastAt).toLocaleString("fr-FR")}</span>
               </div>

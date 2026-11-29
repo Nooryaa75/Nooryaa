@@ -24,7 +24,7 @@
 
 - Store download badges are gated after hydration through the Capacitor bridge (native and admin never mount their link query); they sit directly above the language switcher — auth card on /auth (footer hides them there), shared footer elsewhere — never below the language controls.
 
-- Admin discussions union message and liked-profile pairs to match member inboxes; paginated reads must exhaust all database pages before grouping, and UI pagination must never truncate history.
+- Admin discussions list only pairs with at least one message (likes and exchange requests stay out of the rubric); paginated reads must exhaust all database pages before grouping, and UI pagination must never truncate history.
 - Admin language is derived centrally from the current route without overwriting the member's saved locale; admin geographic labels use the canonical French catalog via admin-display so stored profile data stays unchanged.
 
 - Member photo surfaces use PhotoWatermark and data-photo-guard, never admin (admin lightbox watermarked={false}); root ScreenCaptureGuard toggles html.nooryaa-recording on iOS capture so guarded photos hide.

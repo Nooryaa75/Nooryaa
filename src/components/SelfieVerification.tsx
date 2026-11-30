@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { persistentAlert } from "@/lib/alert-toast";
 import { memberReason } from "@/lib/member-reason";
 import { getStoredLocale, translateText } from "@/lib/i18n";
-import { BadgeCheck, Loader2, ScanFace, ShieldAlert, ShieldCheck } from "lucide-react";
+import { BadgeCheck, Loader2, ScanFace, ShieldAlert, ShieldCheck, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CameraCapture } from "@/components/CameraCapture";
 import { verifySelfie } from "@/lib/selfie-verification.functions";
@@ -124,6 +124,11 @@ export function SelfieVerification({
       </div>
       <p className="text-sm text-muted-foreground">{t("Prenez un selfie en direct : il est comparé à vos photos de profil. Le selfie n'est pas enregistré dans votre fiche ; seul le résultat de la vérification est conservé.")}</p>
 
+      <p className="flex items-start gap-2 text-sm font-medium text-primary" data-no-translate>
+        <Sun className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+        {t("Prenez votre selfie dans un endroit bien éclairé, avec votre visage clairement visible. Évitez le noir : une photo trop sombre risque d’être refusée.")}
+      </p>
+
       {status === "rejected" && (
         <p className="flex items-start gap-2 text-sm text-destructive">
           <ShieldAlert className="h-4 w-4 mt-0.5 shrink-0" />
@@ -159,7 +164,7 @@ export function SelfieVerification({
         onClose={() => setOpen(false)}
         onCapture={onCapture}
         faceGuide
-        hint="Placez votre visage dans le cercle — une seule personne visible."
+        hint={t("Placez votre visage dans le cercle, seul·e et avec suffisamment de lumière. Une photo trop sombre risque d’être refusée.")}
       />
     </div>
   );

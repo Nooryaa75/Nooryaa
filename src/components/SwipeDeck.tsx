@@ -22,6 +22,7 @@ import { ageFromBirthdate, PRACTICE_LABELS, MARITAL_LABELS } from "@/lib/profile
 import { useMyProfile } from "@/lib/match";
 import { useLikeGraph, isBlurred, canMessage, MESSAGE_BLOCKED_HINT } from "@/lib/reveal";
 import { isLikeLimitError, LIKE_LIMIT_MESSAGE } from "@/lib/like-limit";
+import { saveSwipeDecision } from "@/lib/swipe-decision";
 import { persistentAlert } from "@/lib/alert-toast";
 import { useI18n } from "@/lib/i18n";
 import { formatDistance, formatHeight } from "@/lib/units";
@@ -117,17 +118,14 @@ export function SwipeDeck({ title, profiles, userId, onBack, persistPass = true,
     const decidedProfile = current;
     setIsDeciding(true);
 
-    const [swipeResult, likeResult] = await Promise.all([
-      persistPass
-        ? supabase.from("profile_passes").insert({ user_id: userId, target_id: decidedProfile.id })
-        : Promise.resolve({ error: null }),
-      like && !currentLiked
+    const { swipeError, likeError } = await saveSwipeDecision(
+      () => like && !currentLiked
         ? supabase.from("likes").insert({ from_user: userId, to_user: decidedProfile.id })
         : Promise.resolve({ error: null }),
-    ]);
-
-    const swipeError = swipeResult.error;
-    const likeError = likeResult.error;
+      () => persistPass
+        ? supabase.from("profile_passes").insert({ user_id: userId, target_id: decidedProfile.id })
+        : Promise.resolve({ error: null }),
+    );
     const swipeSaved = !swipeError || swipeError.message.includes("duplicate");
     const likeSaved = !likeError || likeError.message.includes("duplicate");
 

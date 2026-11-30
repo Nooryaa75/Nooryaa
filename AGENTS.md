@@ -45,6 +45,7 @@
 - Photo and selfie refusal rules share PHOTO_RULES_PROMPT + photoRuleViolation (photo-rules.ts) so both surfaces refuse the same cases; selfie applies only certain violations (strict=false).
 - Selfie needs a stored profile photo first (photo-rules.ts; no photo is not a technical failure). Technical failures (unloadable photos, AI unavailable) never block signup: the server sets photo_verification_status="pending" and logs a moderation event so admins review the stored selfie; photo_verified stays false until verified.
 - Daily like limit lives only in the likes trigger (like_usage per Paris day; unliking never refunds); can_message requires mutual likes and reveal.ts canMessage mirrors it.
+- SwipeDeck uses saveSwipeDecision to await like acceptance before saving a pass; refused likes must never hide the target on discovery reload.
 - Photo/selfie warnings use persistentAlert + memberReason so French-only AI text falls back to a translated message.
 - paid-plans.ts showPaidPlans: iOS never shows paid plans/Premium/prices (App Review 3.1.1/5.6); elsewhere only when the admin switch is on. Keep account deletion reachable from Mon compte.
 - Moderation events store checked media in media_bucket/media_path (photos: private moderation-media) for the admin detail.

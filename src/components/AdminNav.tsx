@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { adminLogout, adminNotificationCounts, clearAdminAuthCache } from "@/lib/admin.functions";
-import { LayoutDashboard, Users, Flag, LogOut, MessageSquare, Megaphone, ShieldAlert, Euro, BarChart3, LifeBuoy, SlidersHorizontal, Zap } from "lucide-react";
+import { LayoutDashboard, Users, Flag, LogOut, MessageSquare, Megaphone, ShieldAlert, Euro, BarChart3, LifeBuoy, SlidersHorizontal, Zap, UserX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logoAsset from "@/assets/nooryaa-logo.png.asset.json";
 
@@ -17,6 +17,7 @@ const links = [
   { to: "/admin/conversations", label: "Discussions", icon: MessageSquare, exact: false },
   { to: "/admin/reports", label: "Signalements", icon: Flag, exact: false, badge: "reports" as const },
   { to: "/admin/moderation", label: "Modération", icon: ShieldAlert, exact: false },
+  { to: "/admin/deleted", label: "Comptes supprimés", icon: UserX, exact: false },
   { to: "/admin/ads", label: "Publicités", icon: Megaphone, exact: false },
   
 

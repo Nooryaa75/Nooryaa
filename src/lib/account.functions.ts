@@ -14,6 +14,18 @@ export const CLOSURE_REASONS = [
   "Autre",
 ] as const;
 
+const SNAPSHOT_COLS = "email, first_name, pseudo, locale, gender, birthdate, city, country, created_at, onboarded, last_platform";
+
+/** Résumé du profil conservé avec la suppression/suspension, pour l'analyse admin. */
+function snapshot(p: any) {
+  if (!p) return {};
+  return {
+    pseudo: p.pseudo ?? null, email: p.email ?? null, gender: p.gender ?? null,
+    birthdate: p.birthdate ?? null, city: p.city ?? null, country: p.country ?? null,
+    registered_at: p.created_at ?? null, was_onboarded: p.onboarded ?? null, platform: p.last_platform ?? null,
+  };
+}
+
 function cleanReason(input: unknown) {
   const reason = typeof input === "string" ? input.trim().slice(0, 200) : "";
   return reason || null;
@@ -33,7 +45,7 @@ export const suspendAccount = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: profile } = await context.supabase
       .from("profiles")
-      .select("email, first_name, pseudo, locale")
+      .select(SNAPSHOT_COLS)
       .eq("id", context.userId)
       .maybeSingle();
 
@@ -44,7 +56,7 @@ export const suspendAccount = createServerFn({ method: "POST" })
     if (error) throw error;
     {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.from("account_closures").insert({ user_id: context.userId, action: "suspend", reason: data.reason, details: data.details });
+      await supabaseAdmin.from("account_closures").insert({ user_id: context.userId, action: "suspend", reason: data.reason, details: data.details, ...snapshot(profile) });
     }
 
     if (profile?.email) {
@@ -71,7 +83,7 @@ export const deleteAccount = createServerFn({ method: "POST" })
 
     const { data: profile } = await supabaseAdmin
       .from("profiles")
-      .select("email, first_name, pseudo, locale")
+      .select(SNAPSHOT_COLS)
       .eq("id", context.userId)
       .maybeSingle();
 
@@ -79,7 +91,7 @@ export const deleteAccount = createServerFn({ method: "POST" })
       user_id: context.userId,
     });
     if (error) throw error;
-    await supabaseAdmin.from("account_closures").insert({ user_id: context.userId, action: "delete", reason: data.reason, details: data.details });
+    await supabaseAdmin.from("account_closures").insert({ user_id: context.userId, action: "delete", reason: data.reason, details: data.details, ...snapshot(profile) });
 
     if (profile?.email) {
       await sendAccountClosureEmail({

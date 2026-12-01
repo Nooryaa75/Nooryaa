@@ -37,6 +37,7 @@ import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminConfigRouteImport } from './routes/admin.config'
 import { Route as AdminContactRouteImport } from './routes/admin.contact'
 import { Route as AdminCreditsRouteImport } from './routes/admin.credits'
+import { Route as AdminDeletedRouteImport } from './routes/admin.deleted'
 import { Route as AdminFinanceRouteImport } from './routes/admin.finance'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminModerationRouteImport } from './routes/admin.moderation'
@@ -202,6 +203,11 @@ const AdminContactRoute = AdminContactRouteImport.update({
 const AdminCreditsRoute = AdminCreditsRouteImport.update({
   id: '/admin/credits',
   path: '/admin/credits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminDeletedRoute = AdminDeletedRouteImport.update({
+  id: '/admin/deleted',
+  path: '/admin/deleted',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminFinanceRoute = AdminFinanceRouteImport.update({
@@ -374,6 +380,7 @@ export interface FileRoutesByFullPath {
   '/admin/config': typeof AdminConfigRoute
   '/admin/contact': typeof AdminContactRoute
   '/admin/credits': typeof AdminCreditsRoute
+  '/admin/deleted': typeof AdminDeletedRoute
   '/admin/finance': typeof AdminFinanceRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/moderation': typeof AdminModerationRoute
@@ -428,6 +435,7 @@ export interface FileRoutesByTo {
   '/admin/config': typeof AdminConfigRoute
   '/admin/contact': typeof AdminContactRoute
   '/admin/credits': typeof AdminCreditsRoute
+  '/admin/deleted': typeof AdminDeletedRoute
   '/admin/finance': typeof AdminFinanceRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/moderation': typeof AdminModerationRoute
@@ -485,6 +493,7 @@ export interface FileRoutesById {
   '/admin/config': typeof AdminConfigRoute
   '/admin/contact': typeof AdminContactRoute
   '/admin/credits': typeof AdminCreditsRoute
+  '/admin/deleted': typeof AdminDeletedRoute
   '/admin/finance': typeof AdminFinanceRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/moderation': typeof AdminModerationRoute
@@ -542,6 +551,7 @@ export interface FileRouteTypes {
     | '/admin/config'
     | '/admin/contact'
     | '/admin/credits'
+    | '/admin/deleted'
     | '/admin/finance'
     | '/admin/login'
     | '/admin/moderation'
@@ -596,6 +606,7 @@ export interface FileRouteTypes {
     | '/admin/config'
     | '/admin/contact'
     | '/admin/credits'
+    | '/admin/deleted'
     | '/admin/finance'
     | '/admin/login'
     | '/admin/moderation'
@@ -652,6 +663,7 @@ export interface FileRouteTypes {
     | '/admin/config'
     | '/admin/contact'
     | '/admin/credits'
+    | '/admin/deleted'
     | '/admin/finance'
     | '/admin/login'
     | '/admin/moderation'
@@ -699,6 +711,7 @@ export interface RootRouteChildren {
   AdminConfigRoute: typeof AdminConfigRoute
   AdminContactRoute: typeof AdminContactRoute
   AdminCreditsRoute: typeof AdminCreditsRoute
+  AdminDeletedRoute: typeof AdminDeletedRoute
   AdminFinanceRoute: typeof AdminFinanceRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminModerationRoute: typeof AdminModerationRoute
@@ -913,6 +926,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/credits'
       fullPath: '/admin/credits'
       preLoaderRoute: typeof AdminCreditsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/deleted': {
+      id: '/admin/deleted'
+      path: '/admin/deleted'
+      fullPath: '/admin/deleted'
+      preLoaderRoute: typeof AdminDeletedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/finance': {
@@ -1190,6 +1210,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminConfigRoute: AdminConfigRoute,
   AdminContactRoute: AdminContactRoute,
   AdminCreditsRoute: AdminCreditsRoute,
+  AdminDeletedRoute: AdminDeletedRoute,
   AdminFinanceRoute: AdminFinanceRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminModerationRoute: AdminModerationRoute,

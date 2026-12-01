@@ -710,3 +710,27 @@ export const adminClosureStats = createServerFn({ method: "GET" })
     };
     return { deleted: group("delete"), suspended: group("suspend") };
   });
+
+export const adminListDeletedAccounts = createServerFn({ method: "GET" })
+  .inputValidator((data: { from?: string; to?: string }) => data ?? {})
+  .handler(async ({ data }) => {
+    const { requireAdminOrThrow } = await import("./admin-session.server");
+    await requireAdminOrThrow();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const rows: any[] = [];
+    for (let page = 0; page < 50; page++) {
+      let q = supabaseAdmin
+        .from("account_closures")
+        .select("id, reason, details, created_at, pseudo, email, gender, birthdate, city, country, registered_at, was_onboarded, platform")
+        .eq("action", "delete")
+        .order("created_at", { ascending: false })
+        .range(page * 1000, page * 1000 + 999);
+      if (data.from) q = q.gte("created_at", `${data.from}T00:00:00`);
+      if (data.to) q = q.lte("created_at", `${data.to}T23:59:59.999`);
+      const { data: chunk, error } = await q;
+      if (error) throw new Error(error.message);
+      rows.push(...(chunk ?? []));
+      if (!chunk || chunk.length < 1000) break;
+    }
+    return rows as import("./deleted-accounts").DeletedAccount[];
+  });

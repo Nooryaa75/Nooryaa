@@ -725,7 +725,8 @@ export const adminListDeletedAccounts = createServerFn({ method: "GET" })
         .eq("action", "delete")
         .order("created_at", { ascending: false })
         .range(page * 1000, page * 1000 + 999);
-      if (data.from) q = q.gte("created_at", `${data.from}T00:00:00`);
+      // Historique remis à zéro le 1er décembre 2026 : seules les suppressions avec instantané complet sont analysées.
+      q = q.gte("created_at", data.from && data.from > "2026-12-01" ? `${data.from}T00:00:00` : "2026-12-01T00:00:00");
       if (data.to) q = q.lte("created_at", `${data.to}T23:59:59.999`);
       const { data: chunk, error } = await q;
       if (error) throw new Error(error.message);

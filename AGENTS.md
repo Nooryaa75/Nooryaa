@@ -54,3 +54,4 @@
 - Discovery defaults to worldwide; searchScope clears only location constraints when switching to worldwide, retaining other criteria and existing mutual-like chat rules.
 - Veiled women's unveiled photo lives only in private unveiled-photos bucket + unveiled_photos (owner-only, shared per viewer via unveiled_photo_grants storage policy); it is a selfie reference and never a public profile photo, so the real image is never sent to non-granted members.
 - Account closures store a profile snapshot (pseudo, birthdate, registered_at…) at deletion time because the profile row is deleted; the admin "Comptes supprimés" page analyses it via src/lib/deleted-accounts.ts.
+- Deleted-accounts admin page counts only closures from 2026-12-01 (history reset; older rows lack snapshots and stay stored).

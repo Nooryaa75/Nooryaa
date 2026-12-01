@@ -197,7 +197,7 @@ export const sendNotificationEmail = createServerFn({ method: "POST" })
         like: "/likes",
         match: "/matchs",
         message: "/messages",
-        visit: "/compte/profil",
+        visit: actor?.pseudo ? `/profile/${encodeURIComponent(actor.pseudo)}` : "/notifications",
       };
       // Anti-doublon : une seule notification in-app par expéditeur et par type
       // dans la fenêtre anti-spam (sinon le centre de notifications se remplit
@@ -245,7 +245,7 @@ export const sendNotificationEmail = createServerFn({ method: "POST" })
         like: "/likes",
         match: "/matchs",
         message: "/messages",
-        visit: "/compte/profil",
+        visit: actor?.pseudo ? `/profile/${encodeURIComponent(actor.pseudo)}` : "/notifications",
       };
       const pushBody =
         data.kind === "message" && data.preview ? `« ${data.preview.slice(0, 140)} »` : null;

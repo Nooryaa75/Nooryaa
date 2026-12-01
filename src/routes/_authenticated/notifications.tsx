@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { Bell, CheckCheck, Heart, MessageCircle, Sparkles, Eye, Info, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,7 @@ import {
   useNotifications,
   useMarkNotificationRead,
   useMarkAllNotificationsRead,
+  notificationTarget,
   type AppNotification,
 } from "@/hooks/useNotifications";
 
@@ -47,11 +49,14 @@ function NotificationsPage() {
   const { data: notifications, isLoading } = useNotifications();
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
+  const [expanded, setExpanded] = useState<string | null>(null);
   const unread = notifications?.filter((n) => !n.read_at).length ?? 0;
 
   function open(n: AppNotification) {
     if (!n.read_at) markRead.mutate(n.id);
-    if (n.link) navigate({ to: n.link });
+    const target = notificationTarget(n);
+    if (target) navigate({ to: target });
+    else setExpanded((id) => (id === n.id ? null : n.id));
   }
 
   return (
@@ -130,12 +135,12 @@ function NotificationsPage() {
                     </span>
                     <span className="min-w-0 flex-1" data-no-translate>
                       <span className="flex items-center gap-2">
-                        <span className={`truncate text-sm ${isUnread ? "font-bold text-foreground" : "font-medium text-foreground/80"}`}>
+                        <span className={`${expanded === n.id ? "" : "truncate "}text-sm ${isUnread ? "font-bold text-foreground" : "font-medium text-foreground/80"}`}>
                           {n.title}
                         </span>
                         {isUnread && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />}
                       </span>
-                      {n.body && <span className="block truncate text-xs text-muted-foreground mt-0.5">{n.body}</span>}
+                      {n.body && <span className={`block ${expanded === n.id ? "whitespace-pre-line" : "truncate"} text-xs text-muted-foreground mt-0.5`}>{n.body}</span>}
                       <span className="block text-[11px] text-muted-foreground/70 mt-1">{formatDate(n.created_at, locale, tr)}</span>
                     </span>
                   </button>

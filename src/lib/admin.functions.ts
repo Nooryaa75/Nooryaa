@@ -398,6 +398,33 @@ export const adminResolveReport = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const adminReplyReport = createServerFn({ method: "POST" })
+  .inputValidator((data: { id: string; message: string }) => {
+    const message = String(data?.message ?? "").trim().slice(0, 1000);
+    if (!data?.id || message.length < 2) throw new Error("Message vide");
+    return { id: String(data.id), message };
+  })
+  .handler(async ({ data }) => {
+    const { requireAdminOrThrow } = await import("./admin-session.server");
+    await requireAdminOrThrow();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: report, error } = await supabaseAdmin.from("reports").select("reporter").eq("id", data.id).maybeSingle();
+    if (error || !report?.reporter) throw new Error("Signalement introuvable");
+    const { data: recipient } = await supabaseAdmin.from("profiles").select("locale").eq("id", report.reporter).maybeSingle();
+    const loc = String((recipient as any)?.locale ?? "fr").slice(0, 2);
+    const title = loc === "en" ? "Reply to your report" : loc === "ar" ? "رد على بلاغك" : "Réponse à votre signalement";
+    const { error: nErr } = await supabaseAdmin.from("notifications").insert({
+      user_id: report.reporter, kind: "support", title, body: data.message, link: null,
+    } as any);
+    if (nErr) throw new Error(nErr.message);
+    try {
+      const { sendPushToUser } = await import("@/lib/push.server");
+      await sendPushToUser(report.reporter, title, data.message.slice(0, 120), "/notifications");
+    } catch (e) { console.error("Report reply push failed", e); }
+    await supabaseAdmin.from("admin_actions").insert({ action: "report_reply", details: { report_id: data.id, message: data.message } });
+    return { ok: true };
+  });
+
 // ---------- Discussions / messagerie ----------
 
 export const adminListConversations = createServerFn({ method: "GET" })

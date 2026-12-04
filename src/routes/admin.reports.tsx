@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminCheckAuth, adminListReports, adminResolveReport, adminUpdateStatus } from "@/lib/admin.functions";
+import { adminCheckAuth, adminListReports, adminResolveReport, adminReplyReport, adminUpdateStatus } from "@/lib/admin.functions";
 import { AdminNav } from "@/components/AdminNav";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -142,6 +142,25 @@ function ReportActions({ report, saving, onSave, onSuspend }: {
         <Button size="sm" disabled={saving} onClick={() => onSave(st, comment)}>Enregistrer</Button>
         <Button size="sm" variant="destructive" onClick={onSuspend}>Suspendre le profil</Button>
       </div>
+      <ReplyToReporter reportId={report.id} />
+    </div>
+  );
+}
+
+function ReplyToReporter({ reportId }: { reportId: string }) {
+  const reply = useServerFn(adminReplyReport);
+  const [msg, setMsg] = useState("");
+  const mut = useMutation({
+    mutationFn: () => reply({ data: { id: reportId, message: msg } }),
+    onSuccess: () => { setMsg(""); toast.success("Réponse envoyée au membre"); },
+    onError: (e: any) => toast.error(frenchError(e)),
+  });
+  return (
+    <div className="space-y-2 pt-2 border-t">
+      <p className="text-sm font-medium">Répondre à la personne qui a signalé</p>
+      <Textarea value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={1000} rows={3}
+        placeholder="Ce message sera envoyé dans ses notifications (cloche) et sur son téléphone." />
+      <Button size="sm" disabled={mut.isPending || msg.trim().length < 2} onClick={() => mut.mutate()}>Envoyer la réponse</Button>
     </div>
   );
 }

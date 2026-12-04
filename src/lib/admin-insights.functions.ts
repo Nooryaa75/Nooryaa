@@ -480,7 +480,7 @@ export const adminReplyTicket = createServerFn({ method: "POST" })
         try {
           await supabaseAdmin.from("notifications").insert({
             user_id: ticket.user_id,
-            kind: "support",
+            kind: "system",
             title,
             body: data.content.slice(0, 120),
             link: "/compte/service-client",

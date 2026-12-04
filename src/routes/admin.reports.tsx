@@ -142,21 +142,33 @@ function ReportActions({ report, saving, onSave, onSuspend }: {
         <Button size="sm" disabled={saving} onClick={() => onSave(st, comment)}>Enregistrer</Button>
         <Button size="sm" variant="destructive" onClick={onSuspend}>Suspendre le profil</Button>
       </div>
-      <ReplyToReporter reportId={report.id} />
+      <ReplyToReporter reportId={report.id} replies={report.replies ?? []} />
     </div>
   );
 }
 
-function ReplyToReporter({ reportId }: { reportId: string }) {
+function ReplyToReporter({ reportId, replies }: { reportId: string; replies: { message: string; created_at: string }[] }) {
+  const qc = useQueryClient();
   const reply = useServerFn(adminReplyReport);
   const [msg, setMsg] = useState("");
   const mut = useMutation({
     mutationFn: () => reply({ data: { id: reportId, message: msg } }),
-    onSuccess: () => { setMsg(""); toast.success("Réponse envoyée au membre"); },
+    onSuccess: () => { setMsg(""); qc.invalidateQueries({ queryKey: ["admin-reports"] }); qc.invalidateQueries(); toast.success("Réponse envoyée au membre"); },
     onError: (e: any) => toast.error(frenchError(e)),
   });
   return (
     <div className="space-y-2 pt-2 border-t">
+      {replies.length > 0 && (
+        <div className="space-y-1">
+          <p className="text-sm font-medium">Historique des réponses envoyées</p>
+          {replies.map((r, i) => (
+            <div key={i} className="rounded-md bg-primary/5 px-3 py-2 text-sm">
+              <div className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleString("fr-FR")}</div>
+              <div className="whitespace-pre-wrap">{r.message}</div>
+            </div>
+          ))}
+        </div>
+      )}
       <p className="text-sm font-medium">Répondre à la personne qui a signalé</p>
       <Textarea value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={1000} rows={3}
         placeholder="Ce message sera envoyé dans ses notifications (cloche) et sur son téléphone." />

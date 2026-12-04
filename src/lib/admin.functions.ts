@@ -382,6 +382,20 @@ export const adminListReports = createServerFn({ method: "GET" })
         .order("created_at", { ascending: false }).limit(20);
       return { ...r, chat: (msgs ?? []).reverse() };
     }));
+    const reportIds = (rows ?? []).map((r) => r.id);
+    const repliesByReport = new Map<string, { message: string; created_at: string }[]>();
+    if (reportIds.length) {
+      const { data: acts } = await supabaseAdmin.from("admin_actions")
+        .select("details, created_at").eq("action", "report_reply")
+        .in("details->>report_id", reportIds).order("created_at", { ascending: true });
+      (acts ?? []).forEach((a: any) => {
+        const id = a.details?.report_id; if (!id) return;
+        const list = repliesByReport.get(id) ?? [];
+        list.push({ message: String(a.details?.message ?? ""), created_at: a.created_at });
+        repliesByReport.set(id, list);
+      });
+    }
+    withChat.forEach((r: any) => { r.replies = repliesByReport.get(r.id) ?? []; });
     return withChat.map((r) => ({ ...r, reporterProfile: byId.get(r.reporter), reportedProfile: byId.get(r.reported) }));
   });
 
@@ -422,6 +436,7 @@ export const adminReplyReport = createServerFn({ method: "POST" })
       await sendPushToUser(report.reporter, title, data.message.slice(0, 120), "/notifications");
     } catch (e) { console.error("Report reply push failed", e); }
     await supabaseAdmin.from("admin_actions").insert({ action: "report_reply", details: { report_id: data.id, message: data.message } });
+    await supabaseAdmin.from("reports").update({ status: "resolved" } as any).eq("id", data.id).eq("status", "open");
     return { ok: true };
   });
 

@@ -414,7 +414,7 @@ export const adminReplyReport = createServerFn({ method: "POST" })
     const loc = String((recipient as any)?.locale ?? "fr").slice(0, 2);
     const title = loc === "en" ? "Reply to your report" : loc === "ar" ? "رد على بلاغك" : "Réponse à votre signalement";
     const { error: nErr } = await supabaseAdmin.from("notifications").insert({
-      user_id: report.reporter, kind: "support", title, body: data.message, link: null,
+      user_id: report.reporter, kind: "system", title, body: data.message, link: null,
     } as any);
     if (nErr) throw new Error(nErr.message);
     try {
